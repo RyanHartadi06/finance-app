@@ -1,0 +1,48 @@
+import { Bank } from '@/types';
+
+export const banks: Bank[] = [
+  {
+    id: 'bank-001',
+    name: 'Bank Mandiri - Operasional',
+    accountNumber: '1370012345678',
+    currency: 'IDR',
+    openingBalance: 250000000,
+    currentBalance: 385000000,
+    isActive: true,
+    createdAt: new Date('2024-01-01'),
+    updatedAt: new Date('2026-01-11'),
+  },
+  {
+    id: 'bank-002',
+    name: 'Bank BCA - Payroll',
+    accountNumber: '0123456789',
+    currency: 'IDR',
+    openingBalance: 150000000,
+    currentBalance: 127500000,
+    isActive: true,
+    createdAt: new Date('2024-01-01'),
+    updatedAt: new Date('2026-01-11'),
+  },
+  {
+    id: 'bank-003',
+    name: 'Bank BRI - Investasi',
+    accountNumber: '0098765432101',
+    currency: 'IDR',
+    openingBalance: 500000000,
+    currentBalance: 525000000,
+    isActive: true,
+    createdAt: new Date('2024-01-01'),
+    updatedAt: new Date('2026-01-11'),
+  },
+  {
+    id: 'bank-004',
+    name: 'Kas Kecil',
+    accountNumber: 'CASH-001',
+    currency: 'IDR',
+    openingBalance: 10000000,
+    currentBalance: 8500000,
+    isActive: true,
+    createdAt: new Date('2024-01-01'),
+    updatedAt: new Date('2026-01-11'),
+  },
+];
