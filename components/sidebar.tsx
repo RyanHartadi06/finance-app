@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Home, Users, Building2, Receipt, CreditCard, Wallet, FileText, PieChart, Menu } from 'lucide-react';
+import { Home, Users, Building2, Receipt, CreditCard, Wallet, FileText, PieChart, Menu, ShoppingCart, Package, Truck, BookOpen } from 'lucide-react';
 
 export function Sidebar() {
   return (
@@ -9,7 +9,7 @@ export function Sidebar() {
         <p className="text-slate-400 text-sm">Sistem Keuangan & Akuntansi</p>
       </div>
 
-      <nav className="flex-1">
+      <nav className="flex-1 overflow-y-auto">
         <div className="space-y-6">
           <div>
             <Link href="/" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-800 transition-colors">
@@ -59,6 +59,14 @@ export function Sidebar() {
                 <FileText size={18} />
                 <span className="text-sm">Pembelian</span>
               </Link>
+              <Link href="/purchases/purchase-orders" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-800 transition-colors">
+                <ShoppingCart size={18} />
+                <span className="text-sm">Purchase Orders</span>
+              </Link>
+              <Link href="/purchases/goods-receipts" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-800 transition-colors">
+                <Package size={18} />
+                <span className="text-sm">Penerimaan Barang</span>
+              </Link>
               <Link href="/bank-transactions" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-800 transition-colors">
                 <Wallet size={18} />
                 <span className="text-sm">Transaksi Bank</span>
@@ -67,8 +75,22 @@ export function Sidebar() {
           </div>
 
           <div>
+            <h3 className="text-xs font-semibold text-slate-400 uppercase mb-2 px-3">Akuntansi</h3>
+            <div className="space-y-1">
+              <Link href="/accounting/general-journal" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-800 transition-colors">
+                <BookOpen size={18} />
+                <span className="text-sm">Jurnal Umum</span>
+              </Link>
+            </div>
+          </div>
+
+          <div>
             <h3 className="text-xs font-semibold text-slate-400 uppercase mb-2 px-3">Laporan</h3>
             <div className="space-y-1">
+              <Link href="/reports/general-ledger" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-800 transition-colors">
+                <BookOpen size={18} />
+                <span className="text-sm">Buku Besar</span>
+              </Link>
               <Link href="/reports/balance-sheet" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-800 transition-colors">
                 <PieChart size={18} />
                 <span className="text-sm">Neraca</span>

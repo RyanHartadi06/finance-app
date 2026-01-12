@@ -1,36 +1,159 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Finance App - Modul Keuangan & Akuntansi
 
-## Getting Started
+Sistem Keuangan dan Akuntansi terintegrasi berbasis Next.js yang dirancang untuk mendukung proses keuangan inti perusahaan.
 
-First, run the development server:
+## 🌟 Fitur Utama
+
+### ✅ Data Master Lengkap
+- Produk/Jasa dengan kategori dan harga
+- Klien dengan credit limit & opening balance
+- Vendor dengan opening balance
+- Chart of Accounts (COA)
+- Bank & Kas dengan running balance
+- Payment Terms (Cash, Credit, Down Payment)
+
+### ✅ Modul Transaksi
+- **Penjualan** - Invoice, piutang, payment tracking
+- **Pembelian** - Hutang, payment voucher, tracking
+- **Purchase Orders** - Workflow approval, status tracking
+- **Goods Receipt** - Penerimaan barang dengan validasi PO
+- **Bank Transactions** - Histori lengkap dengan referensi
+
+### ✅ Laporan Keuangan
+- Aging Piutang (AR) dengan bucketing
+- Aging Hutang (AP) dengan bucketing  
+- Neraca (Balance Sheet)
+- Laba Rugi (P&L)
+- Arus Kas (Cash Flow)
+
+## 🚀 Quick Start
 
 ```bash
+# Install dependencies
+npm install
+
+# Run development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+
+# Open browser
+http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 📚 Documentation
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Untuk dokumentasi lengkap, business requirements, dan implementation details, lihat:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**[📖 IMPLEMENTATION_SUMMARY.md](IMPLEMENTATION_SUMMARY.md)**
 
-## Learn More
+Dokumentasi mencakup:
+- ✅ Status implementasi lengkap
+- 📊 Struktur data dan tipe
+- 🔄 Business process & workflows
+- 🎨 UI Components & pages
+- 🔐 Security & audit trail
+- 📈 BRD compliance matrix
 
-To learn more about Next.js, take a look at the following resources:
+## 🏗️ Tech Stack
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Next.js 14** (App Router)
+- **TypeScript**
+- **Tailwind CSS**
+- **React Context API**
+- **Lucide Icons**
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 📁 Struktur Utama
 
-## Deploy on Vercel
+```
+app/
+├── master/          # Data Master (Products, Clients, Vendors, etc)
+├── purchases/       # Pembelian, PO, Goods Receipt
+├── sales/           # Penjualan
+├── bank-transactions/
+└── reports/         # Laporan Keuangan
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+components/          # Reusable UI
+data/               # Sample data
+lib/                # Utils & Context
+types/              # TypeScript definitions
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🎯 Key Features Implemented
+
+### Purchase Order Workflow
+```
+DRAFT → SUBMITTED → APPROVED → PARTIALLY_RECEIVED → COMPLETED
+```
+
+### Goods Receipt Tracking
+- Validasi quantity vs PO
+- Support partial receipt
+- Auto-update PO status
+
+### Credit Limit Management
+- Real-time check saat transaksi
+- Alert jika exceed limit
+- Track total receivables
+
+### Opening Balance
+- Support saldo awal untuk migrasi
+- Muncul di aging reports
+- Read-only setelah go-live
+
+## 📊 Sample Data Included
+
+System datang dengan sample data lengkap untuk:
+- 10+ Produk
+- 5+ Klien dengan credit limits
+- 4+ Vendors
+- Multiple payment terms
+- Transaction histories
+- Purchase orders & receipts
+
+## 🔐 Security Features
+
+- Audit trail (created/updated by & date)
+- Approval mechanism untuk PO
+- Status-based workflow control
+- Validation pada semua inputs
+
+## ⚡ Performance
+
+- Context-based state management
+- Optimized re-renders
+- Fast calculations & aggregations
+- Responsive UI dengan Tailwind
+
+## 🎓 Accounting Concepts
+
+Implementasi mengikuti prinsip akuntansi:
+- Double-entry concept
+- Accrual basis
+- Aging analysis
+- Running balance
+- Chart of accounts
+
+## 📝 Production Checklist
+
+Untuk production deployment, tambahkan:
+- [ ] Database (PostgreSQL/MySQL)
+- [ ] Authentication & Authorization
+- [ ] API layer
+- [ ] Backup mechanism
+- [ ] Monitoring & logging
+
+## 🤝 Contributing
+
+Untuk berkontribusi atau memahami detail implementasi:
+1. Baca [IMPLEMENTATION_SUMMARY.md](IMPLEMENTATION_SUMMARY.md)
+2. Review types di `types/index.ts`
+3. Check business logic di `lib/utils.ts`
+4. Test dengan sample data di folder `data/`
+
+## 📄 License
+
+MIT
+
+---
+
+**Version**: 1.0.0  
+**Status**: ✅ Sesuai Business Requirements Document

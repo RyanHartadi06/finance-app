@@ -13,6 +13,9 @@ import {
   PaymentReceipt,
   PaymentVoucher,
   BankTransaction,
+  PurchaseOrder,
+  GoodsReceipt,
+  GeneralJournal,
 } from '@/types';
 import { products as initialProducts } from '@/data/products';
 import { clients as initialClients } from '@/data/clients';
@@ -23,6 +26,9 @@ import { chartOfAccounts as initialChartOfAccounts } from '@/data/chart-of-accou
 import { sales as initialSales, paymentReceipts as initialPaymentReceipts } from '@/data/sales';
 import { purchases as initialPurchases, paymentVouchers as initialPaymentVouchers } from '@/data/purchases';
 import { bankTransactions as initialBankTransactions } from '@/data/bank-transactions';
+import { purchaseOrders as initialPurchaseOrders } from '@/data/purchase-orders';
+import { goodsReceipts as initialGoodsReceipts } from '@/data/goods-receipts';
+import { generalJournals as initialGeneralJournals } from '@/data/journals';
 
 interface DataContextType {
   // Data
@@ -37,6 +43,9 @@ interface DataContextType {
   paymentReceipts: PaymentReceipt[];
   paymentVouchers: PaymentVoucher[];
   bankTransactions: BankTransaction[];
+  purchaseOrders: PurchaseOrder[];
+  goodsReceipts: GoodsReceipt[];
+  generalJournals: GeneralJournal[];
 
   // CRUD Products
   addProduct: (product: Product) => void;
@@ -75,6 +84,22 @@ interface DataContextType {
   // CRUD Payment Vouchers
   addPaymentVoucher: (voucher: PaymentVoucher) => void;
   deletePaymentVoucher: (id: string) => void;
+
+  // CRUD Purchase Orders
+  addPurchaseOrder: (po: PurchaseOrder) => void;
+  updatePurchaseOrder: (id: string, po: Partial<PurchaseOrder>) => void;
+  deletePurchaseOrder: (id: string) => void;
+
+  // CRUD Goods Receipts
+  addGoodsReceipt: (gr: GoodsReceipt) => void;
+  updateGoodsReceipt: (id: string, gr: Partial<GoodsReceipt>) => void;
+  deleteGoodsReceipt: (id: string) => void;
+
+  // CRUD General Journals
+  addGeneralJournal: (journal: GeneralJournal) => void;
+  updateGeneralJournal: (id: string, journal: Partial<GeneralJournal>) => void;
+  deleteGeneralJournal: (id: string) => void;
+  postGeneralJournal: (id: string) => void;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -91,6 +116,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [paymentReceipts, setPaymentReceipts] = useState<PaymentReceipt[]>(initialPaymentReceipts);
   const [paymentVouchers, setPaymentVouchers] = useState<PaymentVoucher[]>(initialPaymentVouchers);
   const [bankTransactions, setBankTransactions] = useState<BankTransaction[]>(initialBankTransactions);
+  const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>(initialPurchaseOrders);
+  const [goodsReceipts, setGoodsReceipts] = useState<GoodsReceipt[]>(initialGoodsReceipts);
+  const [generalJournals, setGeneralJournals] = useState<GeneralJournal[]>(initialGeneralJournals);
 
   // Products CRUD
   const addProduct = (product: Product) => {
@@ -340,6 +368,130 @@ export function DataProvider({ children }: { children: ReactNode }) {
     setPaymentVouchers(paymentVouchers.filter(pv => pv.id !== id));
   };
 
+  // Purchase Orders CRUD
+  const addPurchaseOrder = (po: PurchaseOrder) => {
+    setPurchaseOrders([...purchaseOrders, po]);
+  };
+
+  const updatePurchaseOrder = (id: string, updatedData: Partial<PurchaseOrder>) => {
+    setPurchaseOrders(purchaseOrders.map(po => 
+      po.id === id ? { ...po, ...updatedData, updatedAt: new Date() } : po
+    ));
+  };
+
+  const deletePurchaseOrder = (id: string) => {
+    setPurchaseOrders(purchaseOrders.filter(po => po.id !== id));
+    // Also delete related goods receipts
+    setGoodsReceipts(goodsReceipts.filter(gr => gr.purchaseOrderId !== id));
+  };
+
+  // Goods Receipts CRUD
+  const addGoodsReceipt = (gr: GoodsReceipt) => {
+    setGoodsReceipts([...goodsReceipts, gr]);
+    
+    // Update PO status and received quantities
+    const po = purchaseOrders.find(p => p.id === gr.purchaseOrderId);
+    if (po) {
+      const updatedItems = po.items.map(poItem => {
+        const grItem = gr.items.find(i => i.poItemId === poItem.id);
+        if (grItem) {
+          return {
+            ...poItem,
+            receivedQuantity: poItem.receivedQuantity + grItem.receivedQuantity
+          };
+        }
+        return poItem;
+      });
+
+      const allFullyReceived = updatedItems.every(item => item.receivedQuantity >= item.quantity);
+      const anyReceived = updatedItems.some(item => item.receivedQuantity > 0);
+
+      updatePurchaseOrder(po.id, {
+        items: updatedItems,
+        status: allFullyReceived ? 'COMPLETED' : (anyReceived ? 'PARTIALLY_RECEIVED' : po.status)
+      });
+    }
+  };
+
+  const updateGoodsReceipt = (id: string, updatedData: Partial<GoodsReceipt>) => {
+    setGoodsReceipts(goodsReceipts.map(gr => 
+      gr.id === id ? { ...gr, ...updatedData, updatedAt: new Date() } : gr
+    ));
+  };
+
+  const deleteGoodsReceipt = (id: string) => {
+    const gr = goodsReceipts.find(g => g.id === id);
+    if (gr) {
+      // Revert PO received quantities
+      const po = purchaseOrders.find(p => p.id === gr.purchaseOrderId);
+      if (po) {
+        const updatedItems = po.items.map(poItem => {
+          const grItem = gr.items.find(i => i.poItemId === poItem.id);
+          if (grItem) {
+            return {
+              ...poItem,
+              receivedQuantity: Math.max(0, poItem.receivedQuantity - grItem.receivedQuantity)
+            };
+          }
+          return poItem;
+        });
+
+        const allFullyReceived = updatedItems.every(item => item.receivedQuantity >= item.quantity);
+        const anyReceived = updatedItems.some(item => item.receivedQuantity > 0);
+
+        updatePurchaseOrder(po.id, {
+          items: updatedItems,
+          status: allFullyReceived ? 'COMPLETED' : (anyReceived ? 'PARTIALLY_RECEIVED' : 'APPROVED')
+        });
+      }
+    }
+    setGoodsReceipts(goodsReceipts.filter(g => g.id !== id));
+  };
+
+  // General Journals CRUD
+  const addGeneralJournal = (journal: GeneralJournal) => {
+    setGeneralJournals([...generalJournals, journal]);
+  };
+
+  const updateGeneralJournal = (id: string, updatedData: Partial<GeneralJournal>) => {
+    const journal = generalJournals.find(j => j.id === id);
+    if (journal && journal.status === 'POSTED') {
+      // Posted journals cannot be edited
+      alert('Posted journals cannot be edited. Create a reversing entry instead.');
+      return;
+    }
+    setGeneralJournals(generalJournals.map(j => 
+      j.id === id ? { ...j, ...updatedData, updatedAt: new Date() } : j
+    ));
+  };
+
+  const deleteGeneralJournal = (id: string) => {
+    const journal = generalJournals.find(j => j.id === id);
+    if (journal && journal.status === 'POSTED') {
+      // Posted journals cannot be deleted
+      alert('Posted journals cannot be deleted. Create a reversing entry instead.');
+      return;
+    }
+    setGeneralJournals(generalJournals.filter(j => j.id !== id));
+  };
+
+  const postGeneralJournal = (id: string) => {
+    const journal = generalJournals.find(j => j.id === id);
+    if (!journal) return;
+
+    // Validate journal is balanced
+    if (journal.totalDebit !== journal.totalCredit) {
+      alert(`Journal is not balanced! Debit: ${journal.totalDebit}, Credit: ${journal.totalCredit}`);
+      return;
+    }
+
+    updateGeneralJournal(id, {
+      status: 'POSTED',
+      postedBy: 'current-user', // In real app, get from auth context
+      postedAt: new Date(),
+    });
+  };
+
   return (
     <DataContext.Provider
       value={{
@@ -354,6 +506,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
         paymentReceipts,
         paymentVouchers,
         bankTransactions,
+        purchaseOrders,
+        goodsReceipts,
+        generalJournals,
         addProduct,
         updateProduct,
         deleteProduct,
@@ -376,6 +531,16 @@ export function DataProvider({ children }: { children: ReactNode }) {
         deletePaymentReceipt,
         addPaymentVoucher,
         deletePaymentVoucher,
+        addPurchaseOrder,
+        updatePurchaseOrder,
+        deletePurchaseOrder,
+        addGoodsReceipt,
+        updateGoodsReceipt,
+        deleteGoodsReceipt,
+        addGeneralJournal,
+        updateGeneralJournal,
+        deleteGeneralJournal,
+        postGeneralJournal,
       }}
     >
       {children}

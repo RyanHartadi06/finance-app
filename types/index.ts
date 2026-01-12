@@ -57,6 +57,7 @@ export interface ChartOfAccount {
   code: string;
   name: string;
   type: 'ASSET' | 'LIABILITY' | 'EQUITY' | 'REVENUE' | 'EXPENSE';
+  normalBalance?: 'DEBIT' | 'CREDIT';
   parentId?: string;
   isActive: boolean;
   createdAt: Date;
@@ -79,6 +80,8 @@ export interface Bank {
 
 export type SalesStatus = 'DRAFT' | 'INVOICED' | 'PARTIALLY_PAID' | 'PAID';
 export type PurchaseStatus = 'DRAFT' | 'UNPAID' | 'PARTIALLY_PAID' | 'PAID';
+export type POStatus = 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'PARTIALLY_RECEIVED' | 'COMPLETED' | 'CANCELLED';
+export type GoodsReceiptStatus = 'DRAFT' | 'RECEIVED';
 export type TransactionType = 'INFLOW' | 'OUTFLOW';
 
 export interface SalesItem {
@@ -282,4 +285,152 @@ export interface StatementOfAccount {
   openingBalance: number;
   transactions: StatementItem[];
   closingBalance: number;
+}
+
+// Purchase Order Types
+
+export interface POItem {
+  id: string;
+  productId: string;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  subtotal: number;
+  receivedQuantity: number;
+}
+
+export interface PurchaseOrder {
+  id: string;
+  poNumber: string;
+  orderDate: Date;
+  vendorId: string;
+  paymentTermId: string;
+  expectedDeliveryDate?: Date;
+  items: POItem[];
+  subtotal: number;
+  taxRate: number;
+  taxAmount: number;
+  total: number;
+  status: POStatus;
+  approvedBy?: string;
+  approvedAt?: Date;
+  notes?: string;
+  createdBy: string;
+  createdAt: Date;
+  updatedBy?: string;
+  updatedAt: Date;
+}
+
+// Goods Receipt Types
+
+export interface GoodsReceiptItem {
+  id: string;
+  poItemId: string;
+  productId: string;
+  description: string;
+  orderedQuantity: number;
+  receivedQuantity: number;
+  notes?: string;
+}
+
+export interface GoodsReceipt {
+  id: string;
+  receiptNumber: string;
+  receiptDate: Date;
+  purchaseOrderId: string;
+  vendorId: string;
+  items: GoodsReceiptItem[];
+  status: GoodsReceiptStatus;
+  receivedBy: string;
+  notes?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// General Journal Types
+
+export type JournalStatus = 'DRAFT' | 'POSTED';
+
+export interface JournalLine {
+  id: string;
+  accountId: string;
+  description: string;
+  debit: number;
+  credit: number;
+}
+
+export interface GeneralJournal {
+  id: string;
+  journalNumber: string;
+  journalDate: Date;
+  accountingPeriod: string; // Format: YYYY-MM
+  description: string;
+  lines: JournalLine[];
+  totalDebit: number;
+  totalCredit: number;
+  status: JournalStatus;
+  postedBy?: string;
+  postedAt?: Date;
+  createdBy: string;
+  createdAt: Date;
+  updatedBy?: string;
+  updatedAt: Date;
+  notes?: string;
+}
+
+// General Ledger Types
+
+export interface GeneralLedgerEntry {
+  id: string;
+  transactionDate: Date;
+  accountId: string;
+  accountCode: string;
+  accountName: string;
+  referenceType: 'SALES' | 'PURCHASE' | 'PAYMENT_RECEIPT' | 'PAYMENT_VOUCHER' | 'JOURNAL' | 'OPENING_BALANCE';
+  referenceId: string;
+  referenceNumber: string;
+  description: string;
+  debit: number;
+  credit: number;
+  balance: number;
+}
+
+export interface GeneralLedger {
+  accountId: string;
+  accountCode: string;
+  accountName: string;
+  accountType: 'ASSET' | 'LIABILITY' | 'EQUITY' | 'REVENUE' | 'EXPENSE';
+  openingBalance: number;
+  entries: GeneralLedgerEntry[];
+  totalDebit: number;
+  totalCredit: number;
+  closingBalance: number;
+}
+
+export interface TrialBalance {
+  asOfDate: Date;
+  accounts: {
+    accountId: string;
+    accountCode: string;
+    accountName: string;
+    accountType: 'ASSET' | 'LIABILITY' | 'EQUITY' | 'REVENUE' | 'EXPENSE';
+    debit: number;
+    credit: number;
+  }[];
+  totalDebit: number;
+  totalCredit: number;
+  isBalanced: boolean;
+}
+
+// Audit Trail Type
+export interface AuditLog {
+  id: string;
+  entityType: string;
+  entityId: string;
+  action: 'CREATE' | 'UPDATE' | 'DELETE' | 'APPROVE' | 'CANCEL' | 'POST';
+  changedFields?: Record<string, { oldValue: any; newValue: any }>;
+  performedBy: string;
+  performedAt: Date;
+  ipAddress?: string;
+  notes?: string;
 }
